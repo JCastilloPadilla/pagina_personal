@@ -31,6 +31,7 @@
   /* Metales de los premios. Son las versiones oscurecidas: un plata y un bronce
      brillantes se quedan en 1.6:1 y 2.8:1 sobre el papel, ilegibles a 11 px.
      Estos conservan el matiz —uno frío, otro cálido— y pasan AA. */
+  --color-gold: #7d5a0c;
   --color-silver: #63686f;
   --color-bronze: #8c5a21;
 

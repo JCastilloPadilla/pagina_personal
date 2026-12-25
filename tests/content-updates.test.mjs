@@ -70,3 +70,21 @@ test('el hero usa una ilustración costera en tinta estática en vez del shader 
   assert.match(hero, /\{profile\.place\}[\s\S]*?<h1/);
   assert.doesNotMatch(hero, /lg:col-start-2/);
 });
+
+test('FlowTrix explica el proyecto con un diagrama y destaca el oro de WYIIA', async () => {
+  const [site, featured, diagram] = await Promise.all([
+    read('src/data/site.ts'),
+    read('src/components/Featured.astro'),
+    read('src/components/FlowDiagram.astro'),
+  ]);
+
+  assert.match(site, /medal: 'Medalla de oro'[\s\S]*World Youth Invention and Innovation Award 2026/);
+  assert.match(site, /medal: 'Plata', place: 'Infomatrix Regional Pacífico 2026'/);
+  assert.match(site, /medal: 'Bronce', place: 'Infomatrix Nacional México 2026'/);
+  assert.match(site, /medal: 'Bronce',\s*place: 'Emprenday 2026, Reto Iberoamericano de Proyectos Educativos'/);
+  assert.match(featured, /<FlowDiagram/);
+  assert.match(diagram, /role="img"/);
+  // Sin capturas reales ni cifras inventadas.
+  assert.doesNotMatch(site, /flowtrix-overview|flowtrix-alerts/);
+  assert.doesNotMatch(diagram, /PKT\/S|LATENCY/i);
+});

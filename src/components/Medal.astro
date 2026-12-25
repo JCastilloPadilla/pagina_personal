@@ -1,0 +1,124 @@
+---
+/**
+ * Medallas que cuelgan de un filete. La de oro es una pieza grande con siglas
+ * grabadas; plata y bronce son placas pequeñas. Todas se mecen al pasar el
+ * cursor sobre su bloque, marcado con `data-award`.
+ */
+type Props =
+  | { tone: 'gold'; short: string; year: string }
+  | { tone: 'silver' | 'bronze'; ribbon: string };
+
+const props = Astro.props;
+
+const METAL = {
+  gold: { light: '#fbe7a6', mid: '#dba93a', shine: '#f3d277', dark: '#a97816' },
+  silver: { light: '#f1f3f5', mid: '#aeb4bc', shine: '#dde1e6', dark: '#767c85' },
+  bronze: { light: '#efc085', mid: '#bc7c39', shine: '#dfa463', dark: '#8a5720' },
+} as const;
+
+const EDGE = { gold: '#8d6310', silver: '#565c64', bronze: '#6b4316' } as const;
+
+const metal = METAL[props.tone];
+const edge = EDGE[props.tone];
+/** Dos bronces comparten degradado: repetir el id es inocuo, son idénticos,
+ *  pero un id único mantiene el HTML válido. */
+const gradientId = `medal-${props.tone}-${Math.random().toString(36).slice(2, 8)}`;
+---
+
+<svg
+  viewBox={props.tone === 'gold' ? '0 0 190 268' : '0 0 16 64'}
+  aria-hidden="true"
+  class:list={['medal block', props.tone === 'gold' ? 'w-40 lg:w-[190px]' : 'w-[22px]']}
+>
+  <defs>
+    <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color={metal.light}></stop>
+      <stop offset=".36" stop-color={metal.mid}></stop>
+      <stop offset=".53" stop-color={metal.shine}></stop>
+      <stop offset="1" stop-color={metal.dark}></stop>
+    </linearGradient>
+  </defs>
+
+  {
+    props.tone === 'gold' ? (
+      <>
+        <path d="M71 0H119V104L95 126L71 104Z" fill="var(--color-link)" />
+        <path d="M87 0H103V118L95 126L87 118Z" fill="var(--color-ground)" />
+        <circle cx="95" cy="126" r="9" fill="none" stroke={metal.dark} stroke-width="4" />
+        <circle cx="95" cy="197" r="68" fill={`url(#${gradientId})`} stroke={edge} stroke-width="1.2" />
+        <circle cx="95" cy="197" r="57" fill="none" stroke={edge} stroke-opacity=".55" stroke-width="1.2" />
+        <text class="engraved" x="95" y="203" text-anchor="middle" font-size="27" font-weight="700">
+          {props.short}
+        </text>
+        <text class="engraved" x="95" y="226" text-anchor="middle" font-size="16" font-weight="600">
+          {props.year}
+        </text>
+      </>
+    ) : (
+      <>
+        <path d="M8 0V35" stroke={props.ribbon} stroke-width="2.5" />
+        <rect x="1.5" y="33.5" width="13" height="29" rx="2" fill={`url(#${gradientId})`} stroke={edge} stroke-width=".7" />
+        <rect x="3.7" y="35.7" width="8.6" height="24.6" rx="1" fill="none" stroke={edge} stroke-opacity=".4" stroke-width=".6" />
+      </>
+    )
+  }
+</svg>
+
+<style>
+  .engraved {
+    font-family: var(--font-display);
+    font-stretch: 112%;
+    fill: #5c400a;
+  }
+
+  /* Pivota en el filete, que es de donde cuelga. */
+  .medal {
+    height: auto;
+    transform-origin: top center;
+  }
+
+  /* La clase permanece hasta `animationend`, aunque el cursor ya haya salido. */
+  .medal.is-swinging {
+    animation: medal-swing 1.8s cubic-bezier(0.25, 0.6, 0.3, 1);
+  }
+
+  /* Péndulo amortiguado: cada vaivén más corto que el anterior. */
+  @keyframes medal-swing {
+    18% {
+      transform: rotate(6deg);
+    }
+    40% {
+      transform: rotate(-3.8deg);
+    }
+    60% {
+      transform: rotate(2deg);
+    }
+    78% {
+      transform: rotate(-0.9deg);
+    }
+    0%,
+    100% {
+      transform: rotate(0deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .medal.is-swinging {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  document.querySelectorAll<HTMLElement>('[data-award]').forEach((award) => {
+    const medal = award.querySelector<SVGElement>('.medal');
+    if (!medal) return;
+
+    award.addEventListener('pointerenter', () => {
+      if (!reducedMotion.matches) medal.classList.add('is-swinging');
+    });
+    medal.addEventListener('animationend', () => medal.classList.remove('is-swinging'));
+  });
+</script>

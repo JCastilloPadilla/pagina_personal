@@ -1,0 +1,255 @@
+---
+import type { FlowStep } from '../data/site';
+
+interface Props {
+  steps: FlowStep[];
+}
+
+const { steps } = Astro.props;
+
+/**
+ * Cómo funciona FlowTrix: equipos con agente → API y base de datos → panel web.
+ *
+ * Las tres piezas se dibujan una sola vez en <defs>. En escritorio un único SVG
+ * las une con cables; en móvil cada paso muestra la suya y se apilan. No lleva
+ * cifras: es una explicación, no una captura.
+ */
+const STAGE_VIEWBOX = {
+  agents: '0 0 300 70',
+  api: '0 0 300 175',
+  panel: '0 0 300 214',
+} as const;
+
+const WIRES = [
+  'M92 38C260 38 300 140 478 140',
+  'M92 138C220 138 320 140 478 140',
+  'M92 238C260 238 300 140 478 140',
+  'M638 140H846',
+];
+
+/** El segundo paquete va en naranja: es el que termina como alerta en el panel. */
+const PULSES = [
+  { d: WIRES[0], delay: '0s' },
+  { d: WIRES[1], delay: '-1.6s', alert: true },
+  { d: WIRES[2], delay: '-3.2s' },
+  { d: WIRES[3], delay: '-0.8s' },
+];
+---
+
+<div class="diagram">
+  <svg width="0" height="0" class="absolute" aria-hidden="true">
+    <defs>
+      {/* Equipo; el punto azul es el agente instalado. */}
+      <g id="flow-pc" class="ink-line" fill="none">
+        <rect width="92" height="56" rx="4" fill="#fff"></rect>
+        <path d="M46 56V66M30 66H62"></path>
+        <path class="faint" d="M12 16H46M12 26H62M12 36H36"></path>
+        <circle class="agent" cx="78" cy="42" r="5"></circle>
+      </g>
+
+      <g id="flow-api">
+        <rect class="api" width="160" height="84" rx="4"></rect>
+        <text class="api-name" x="80" y="38" text-anchor="middle">FlowTrix</text>
+        <text class="on-blue" x="80" y="60" text-anchor="middle">API central</text>
+        <path class="wire" d="M80 84V116"></path>
+        <g class="ink-line" fill="#fff">
+          <path d="M46 126V160C46 166 61 171 80 171S114 166 114 160V126"></path>
+          <ellipse cx="80" cy="126" rx="34" ry="10"></ellipse>
+          <path d="M46 143C46 149 61 154 80 154S114 149 114 143" fill="none"></path>
+        </g>
+        <text x="126" y="153">Base de datos</text>
+      </g>
+
+      <g id="flow-panel">
+        <rect class="ink-line" width="270" height="212" rx="5" fill="#fff"></rect>
+        <path class="ink-line" d="M0 36H270"></path>
+        <text class="strong" x="16" y="23">Panel web</text>
+        <path class="row" d="M16 94H254M16 152H254"></path>
+        <text x="16" y="70">Equipos</text>
+        <g class="up">
+          <circle cx="213" cy="65" r="5"></circle>
+          <circle cx="231" cy="65" r="5"></circle>
+          <circle cx="249" cy="65" r="5"></circle>
+        </g>
+        <text x="16" y="128">Alertas</text>
+        <path class="warn" d="M242 113L253 132H231Z"></path>
+        <path class="warn-mark" d="M242 119V125M242 128.6V128.7"></path>
+        <text x="16" y="187">Histórico</text>
+        <path
+          class="bars"
+          d="M153 194V184M167 194V176M181 194V181M195 194V168M209 194V174M223 194V179M237 194V170M251 194V164"
+        ></path>
+      </g>
+    </defs>
+  </svg>
+
+  <svg
+    class="hidden h-auto w-full overflow-visible lg:block"
+    viewBox="0 0 1116 290"
+    role="img"
+    aria-label="Los agentes instalados en los equipos envían telemetría autenticada a la API de FlowTrix, que la guarda en una base de datos y la muestra en un panel web."
+  >
+    {WIRES.map((d) => <path class="wire" d={d} />)}
+    {
+      PULSES.map((pulse) => (
+        <path
+          class:list={['pulse', pulse.alert && 'is-alert']}
+          pathLength="100"
+          style={`animation-delay: ${pulse.delay}`}
+          d={pulse.d}
+        />
+      ))
+    }
+
+    <use href="#flow-pc" x="0" y="10"></use>
+    <use href="#flow-pc" x="0" y="110"></use>
+    <use href="#flow-pc" x="0" y="210"></use>
+    <use href="#flow-api" x="478" y="98"></use>
+    <use href="#flow-panel" x="846" y="34"></use>
+
+    <path class="leader" d="M372 208V152"></path>
+    <text x="372" y="226" text-anchor="middle">Telemetría autenticada</text>
+    <text x="742" y="126" text-anchor="middle">Consulta</text>
+  </svg>
+
+  {/* Las columnas coinciden con el borde izquierdo de cada pieza del SVG. */}
+  <ol class="steps lg:mt-7 lg:grid lg:grid-cols-[42.83%_32.97%_24.2%]">
+    {
+      steps.map((step) => (
+        <li>
+          <svg
+            class="mb-5 block h-auto w-full max-w-[300px] overflow-visible lg:hidden"
+            viewBox={STAGE_VIEWBOX[step.art]}
+            aria-hidden="true"
+          >
+            {step.art === 'agents' &&
+              [1, 104, 207].map((x) => <use href="#flow-pc" x={x} y="1" />)}
+            {step.art === 'api' && <use href="#flow-api" />}
+            {step.art === 'panel' && <use href="#flow-panel" x="1" y="1" />}
+          </svg>
+          <h5 class="font-display text-lg font-semibold">{step.title}</h5>
+          <p class="mt-2 text-base leading-[1.55] text-graphite lg:max-w-[270px]">{step.copy}</p>
+        </li>
+      ))
+    }
+  </ol>
+</div>
+
+<style>
+  text {
+    font-family: var(--font-sans);
+    font-size: 14px;
+    fill: var(--color-ink);
+  }
+  .strong {
+    font-weight: 600;
+  }
+  .on-blue {
+    fill: #fff;
+  }
+  .api-name {
+    font-family: var(--font-display);
+    font-size: 19px;
+    font-weight: 700;
+    fill: #fff;
+  }
+  .api,
+  .agent {
+    fill: var(--color-link);
+    stroke: none;
+  }
+  .up {
+    fill: var(--color-up);
+  }
+  .ink-line {
+    stroke: var(--color-ink);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .faint {
+    stroke: var(--color-graphite);
+    stroke-opacity: 0.45;
+  }
+  .row {
+    stroke: var(--color-ink);
+    stroke-opacity: 0.13;
+  }
+  .leader {
+    stroke: var(--color-ink);
+    stroke-opacity: 0.25;
+  }
+  .bars {
+    stroke: var(--color-link);
+    stroke-width: 6;
+  }
+  .warn {
+    fill: var(--color-alert);
+    stroke: var(--color-alert);
+    stroke-width: 2;
+    stroke-linejoin: round;
+  }
+  .warn-mark {
+    stroke: #fff;
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+  .wire {
+    fill: none;
+    stroke: var(--color-link);
+    stroke-opacity: 0.35;
+    stroke-width: 1.5;
+  }
+
+  /* Un trazo casi nulo con punta redonda se ve como un punto que viaja. */
+  .pulse {
+    fill: none;
+    stroke: var(--color-link);
+    stroke-width: 6;
+    stroke-linecap: round;
+    stroke-dasharray: 0.01 100;
+    animation: flow-travel 4.8s linear infinite;
+  }
+  .pulse.is-alert {
+    stroke: var(--color-alert);
+  }
+  @keyframes flow-travel {
+    to {
+      stroke-dashoffset: -100;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pulse {
+      animation: none;
+      stroke-dashoffset: -50;
+    }
+  }
+
+  /* En móvil, una flecha corta une cada paso con el siguiente. */
+  @media (max-width: 1023px) {
+    .steps li + li {
+      position: relative;
+      margin-top: 26px;
+      padding-top: 58px;
+    }
+    .steps li + li::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 20px;
+      height: 40px;
+      border-left: 1.5px solid color-mix(in srgb, var(--color-link) 40%, transparent);
+    }
+    .steps li + li::after {
+      content: '';
+      position: absolute;
+      top: 34px;
+      left: 17px;
+      width: 7px;
+      height: 7px;
+      border: solid var(--color-link);
+      border-width: 0 1.5px 1.5px 0;
+      rotate: 45deg;
+    }
+  }
+</style>

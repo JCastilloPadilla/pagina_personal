@@ -23,22 +23,35 @@ export interface StackGroup {
 export interface Award {
   medal: string;
   place: string;
-  /** Metal de la medalla: decide el color de la palabra. */
+  /** Metal de la medalla: decide el color de la palabra y de la placa. */
   tone: 'silver' | 'bronze';
+  /** Color del listón: distingue un certamen de otro. */
+  ribbon: string;
 }
 
-export interface ProjectVisual {
-  label: string;
-  alt: string;
-  src?: string;
+/** El premio mayor lleva pieza propia, no una fila en la lista. */
+export interface TopAward {
+  medal: string;
+  /** Siglas grabadas en la medalla. */
+  short: string;
+  year: string;
+  place: string;
+  detail: string;
+}
+
+/** Un paso del diagrama: el dibujo que lo acompaña y su explicación. */
+export interface FlowStep {
+  art: 'agents' | 'api' | 'panel';
+  title: string;
+  copy: string;
 }
 
 export interface FeaturedProject {
   title: string;
   statement: string;
   summary: string;
-  tags: string[];
-  visuals: ProjectVisual[];
+  steps: FlowStep[];
+  topAward: TopAward;
   awards: Award[];
   links: { label: string; href: string; variant: 'solid' | 'line' }[];
 }
@@ -87,39 +100,51 @@ export const stackGroups: StackGroup[] = [
 ];
 
 export const featured: FeaturedProject = {
-    title: 'FlowTrix',
-    statement: 'Ver lo que de verdad pasa en la red.',
-    summary:
-      'Plataforma de monitoreo de red ya desplegada y en funcionamiento. Su dashboard web concentra la actividad, mientras un agente instalado en cada equipo envía telemetría para generar alertas, conservar históricos y ofrecer visibilidad de punta a punta.',
-    tags: ['Dashboard web', 'Agente'],
-  visuals: [
-      {
-        label: 'Vista general',
-        alt: 'Vista general del dashboard de FlowTrix',
-        src: '/images/flowtrix/flowtrix-overview.png',
-      },
-      {
-        label: 'Alertas',
-        alt: 'Panel de alertas de FlowTrix',
-        src: '/images/flowtrix/flowtrix-alerts.png',
-      },
-      {
-        label: 'Agente Windows',
-        alt: 'Instalador del agente de Windows de FlowTrix',
-        src: '/images/flowtrix/flowtrix-windows-agent.png',
-      },
+  title: 'FlowTrix',
+  statement: 'Ver lo que de verdad pasa en la red.',
+  summary:
+    'Una plataforma que observa la actividad de red de cada equipo y la convierte en información clara: qué está conectado, qué cambió y qué necesita atención. Es un proyecto de equipo de la Facultad de Informática Mazatlán, UAS.',
+  steps: [
+    {
+      art: 'agents',
+      title: 'Observa',
+      copy: 'Un agente en cada equipo Windows registra conexiones, puertos y procesos desde el arranque.',
+    },
+    {
+      art: 'api',
+      title: 'Reúne',
+      copy: 'La API valida lo que envía cada agente y lo guarda en un solo lugar.',
+    },
+    {
+      art: 'panel',
+      title: 'Muestra',
+      copy: 'El panel presenta equipos, alertas e histórico para saber qué pasa y dónde mirar.',
+    },
   ],
+  topAward: {
+    medal: 'Medalla de oro',
+    short: 'WYIIA',
+    year: '2026',
+    place: 'World Youth Invention and Innovation Award 2026',
+    detail: 'Categoría Tecnología, Indonesia',
+  },
   awards: [
-    { medal: 'Plata', place: 'Infomatrix Regional Pacífico', tone: 'silver' },
-    { medal: 'Bronce', place: 'Infomatrix Nacional México', tone: 'bronze' },
-    ],
-    links: [
-      {
-        label: 'Visitar FlowTrix',
-        href: 'https://flowtrix.fimaz.uas.edu.mx/',
-        variant: 'solid',
-      },
-    ],
+    { medal: 'Plata', place: 'Infomatrix Regional Pacífico 2026', tone: 'silver', ribbon: '#1e9d57' },
+    { medal: 'Bronce', place: 'Infomatrix Nacional México 2026', tone: 'bronze', ribbon: '#c0392b' },
+    {
+      medal: 'Bronce',
+      place: 'Emprenday 2026, Reto Iberoamericano de Proyectos Educativos',
+      tone: 'bronze',
+      ribbon: '#6b3fa0',
+    },
+  ],
+  links: [
+    {
+      label: 'Visitar FlowTrix',
+      href: 'https://flowtrix.fimaz.uas.edu.mx/',
+      variant: 'solid',
+    },
+  ],
 };
 
 export const work: WorkItem[] = [
