@@ -175,13 +175,13 @@ export const socials: ContactLink[] = [
   },
   {
     kind: 'X',
-    value: '@JoS3C4a',
-    href: 'https://x.com/JoS3C4a',
+    value: '@Jcastillopa',
+    href: 'https://x.com/Jcastillopa',
   },
   {
     kind: 'LinkedIn',
-    value: '/in/jose-carlos-castillo-padilla-9a46423bb',
-    href: 'https://www.linkedin.com/in/jose-carlos-castillo-padilla-9a46423bb/',
+    value: '/in/jcastillopadilla',
+    href: 'https://www.linkedin.com/in/jcastillopadilla/',
   },
 ];
 
