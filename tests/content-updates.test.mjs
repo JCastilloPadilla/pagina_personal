@@ -60,7 +60,8 @@ test('el hero usa una ilustración costera en tinta estática en vez del shader 
   const hero = await read('src/components/Hero.astro');
 
   assert.doesNotMatch(hero, /HeroWarp/);
-  assert.match(hero, /\/images\/hero-ink-coast\.png/);
+  assert.match(hero, /\/images\/mazatlan-playa\.webp/);
+  assert.match(hero, /\/images\/mazatlan-playa-mobile\.webp/);
   assert.match(hero, /alt=""/);
   assert.match(hero, /pointer-events-none absolute inset-0 -z-30/);
   assert.doesNotMatch(hero, /import portrait from/);

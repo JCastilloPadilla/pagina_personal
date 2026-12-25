@@ -5,7 +5,7 @@ import MagneticLink from './MagneticLink';
 interface Props {
   vista?: 'faro' | 'playa';
 }
-const paisaje = Astro.props.vista ? `/images/mazatlan-${Astro.props.vista}` : null;
+const faro = Astro.props.vista === 'faro';
 ---
 
 {/* Capas del hero, de atrás hacia adelante:
@@ -14,23 +14,19 @@ const paisaje = Astro.props.vista ? `/images/mazatlan-${Astro.props.vista}` : nu
      auto  contenido */}
 <section id="inicio" class="relative isolate flex min-h-[100svh] flex-col">
   <div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-30 overflow-hidden">
-    <picture class:list={['block h-full w-full', paisaje && 'bg-[#faf1e3]']}>
+    <picture class="block h-full w-full bg-[#faf1e3]">
       <source
-        media={paisaje ? '(orientation: portrait)' : '(max-width: 639px)'}
-        srcset={paisaje ? `${paisaje}-mobile.webp` : '/images/hero-ink-coast-mobile.webp'}
+        media="(orientation: portrait)"
+        srcset={faro ? '/images/mazatlan-faro-mobile.webp' : '/images/mazatlan-playa-mobile.webp'}
         type="image/webp"
       />
       <img
-        src={paisaje ? `${paisaje}.webp` : '/images/hero-ink-coast.png'}
+        src={faro ? '/images/mazatlan-faro.webp' : '/images/mazatlan-playa.webp'}
         alt=""
         width="1672"
         height="941"
         fetchpriority="high"
-        class:list={[
-          'h-full w-full object-cover',
-          paisaje ? 'mazatlan' : 'object-top sm:object-center',
-          Astro.props.vista === 'faro' && 'faro',
-        ]}
+        class:list={['h-full w-full object-cover mazatlan', { faro }]}
       />
     </picture>
   </div>
