@@ -1,0 +1,10 @@
+---
+import Portada from '../index.astro';
+
+export function getStaticPaths() {
+  return import.meta.env.DEV || import.meta.env.MAZATLAN_PREVIEW === '1'
+    ? ['faro', 'playa'].map(vista => ({ params: { vista } }))
+    : [];
+}
+---
+<Portada vista={Astro.params.vista} />

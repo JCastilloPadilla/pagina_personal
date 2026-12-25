@@ -1,6 +1,11 @@
 ---
 import { profile } from '../data/site';
 import MagneticLink from './MagneticLink';
+
+interface Props {
+  vista?: 'faro' | 'playa';
+}
+const paisaje = Astro.props.vista ? `/images/mazatlan-${Astro.props.vista}` : null;
 ---
 
 {/* Capas del hero, de atrás hacia adelante:
@@ -9,19 +14,23 @@ import MagneticLink from './MagneticLink';
      auto  contenido */}
 <section id="inicio" class="relative isolate flex min-h-[100svh] flex-col">
   <div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-30 overflow-hidden">
-    <picture class="block h-full w-full">
+    <picture class:list={['block h-full w-full', paisaje && 'bg-[#faf1e3]']}>
       <source
-        media="(max-width: 639px)"
-        srcset="/images/hero-ink-coast-mobile.webp"
+        media={paisaje ? '(orientation: portrait)' : '(max-width: 639px)'}
+        srcset={paisaje ? `${paisaje}-mobile.webp` : '/images/hero-ink-coast-mobile.webp'}
         type="image/webp"
       />
       <img
-        src="/images/hero-ink-coast.png"
+        src={paisaje ? `${paisaje}.webp` : '/images/hero-ink-coast.png'}
         alt=""
         width="1672"
         height="941"
         fetchpriority="high"
-        class="h-full w-full object-cover object-top sm:object-center"
+        class:list={[
+          'h-full w-full object-cover',
+          paisaje ? 'mazatlan' : 'object-top sm:object-center',
+          Astro.props.vista === 'faro' && 'faro',
+        ]}
       />
     </picture>
   </div>
@@ -74,6 +83,27 @@ import MagneticLink from './MagneticLink';
   </div>
 
 </section>
+
+<style>
+  .mazatlan {
+    object-position: center bottom;
+  }
+
+  @media (orientation: landscape) {
+    .mazatlan {
+      position: absolute;
+      bottom: 0;
+      height: min(100%, 56vw);
+      object-position: right bottom;
+      mask-image: linear-gradient(transparent, black 15%);
+    }
+
+    .faro {
+      height: min(71%, 44vw);
+      object-fit: fill;
+    }
+  }
+</style>
 
   {/* La franja aparece después del primer viewport, al comenzar a desplazarse. */}
   <div class="u-rise border-t border-ink/12" style="animation-delay: 420ms">
