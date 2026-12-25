@@ -19,11 +19,21 @@ import SectionHeading from './SectionHeading.astro';
         <span class="rj45" aria-hidden="true"></span>
       </a>
 
+      {/* La hora se calcula en el navegador; el alto reservado evita saltos. */}
+      <p data-local-time class="mt-6 min-h-6 text-[15px] leading-6 text-graphite"></p>
+
       {/* Las redes no se repiten aquí: ya están en el riel del hero y en el
           pie. Esta sección se queda con una sola acción. */}
     </div>
   </div>
 </section>
+
+<script>
+  import { describeLocalTime, initLocalTime } from '../scripts/local-time';
+
+  const localTime = document.querySelector<HTMLElement>('[data-local-time]');
+  if (localTime) initLocalTime(localTime, describeLocalTime);
+</script>
 
 <style>
   .email-link {
